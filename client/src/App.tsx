@@ -10,9 +10,10 @@ import {
   useEdgesState,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
-import { GitBranch, RefreshCw } from 'lucide-react';
+import { GitBranch, RefreshCw, Plus } from 'lucide-react';
 import { fetchGraph } from './services/api';
 import { CustomNode } from './components/CustomNode';
+import { ImportModal } from './components/ImportModal';
 
 const nodeTypes = { custom: CustomNode };
 
@@ -20,6 +21,7 @@ export default function App() {
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [loading, setLoading] = useState(true);
+  const [importOpen, setImportOpen] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -58,7 +60,6 @@ export default function App() {
 
   return (
     <div className="flex h-screen flex-col bg-slate-950 text-slate-100">
-      {/* Top Navbar */}
       <header className="flex items-center justify-between border-b border-slate-800 bg-slate-900 px-6 py-3">
         <div className="flex items-center gap-2.5">
           <GitBranch className="h-5 w-5 text-emerald-400" />
@@ -67,16 +68,24 @@ export default function App() {
             SQL & Pipeline Lineage
           </span>
         </div>
-        <button
-          onClick={loadData}
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700"
-        >
-          <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => setImportOpen(true)}
+            className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-3 py-1.5 text-sm font-medium text-white hover:bg-emerald-500"
+          >
+            <Plus className="h-4 w-4" />
+            Import GitHub
+          </button>
+          <button
+            onClick={loadData}
+            className="inline-flex items-center gap-2 rounded-lg border border-slate-700 bg-slate-800 px-3 py-1.5 text-sm hover:bg-slate-700"
+          >
+            <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </button>
+        </div>
       </header>
 
-      {/* Main Graph Canvas */}
       <main className="flex-1">
         <ReactFlow
           nodes={nodes}
@@ -91,6 +100,12 @@ export default function App() {
           <MiniMap nodeColor="#334155" maskColor="rgba(15, 23, 42, 0.7)" />
         </ReactFlow>
       </main>
+
+      <ImportModal
+        isOpen={importOpen}
+        onClose={() => setImportOpen(false)}
+        onSuccess={loadData}
+      />
     </div>
   );
 }
