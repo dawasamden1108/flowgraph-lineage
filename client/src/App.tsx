@@ -14,19 +14,24 @@ import { GitBranch, RefreshCw, Plus } from 'lucide-react';
 import { fetchGraph } from './services/api';
 import { CustomNode } from './components/CustomNode';
 import { ImportModal } from './components/ImportModal';
+import { InspectorDrawer } from './components/InspectorDrawer';
+import type { GraphNode } from './types';
 
 const nodeTypes = { custom: CustomNode };
 
 export default function App() {
+  const [rawNodes, setRawNodes] = useState<GraphNode[]>([]);
   const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const [loading, setLoading] = useState(true);
   const [importOpen, setImportOpen] = useState(false);
+  const [selectedNode, setSelectedNode] = useState<GraphNode | null>(null);
 
   const loadData = async () => {
     setLoading(true);
     try {
       const data = await fetchGraph();
+      setRawNodes(data.nodes);
       setNodes(
         data.nodes.map((n) => ({
           id: String(n.id),
@@ -52,6 +57,12 @@ export default function App() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleDeleteNode = async (id: number) => {
+    await fetch(`http://localhost:5000/api/nodes/${id}`, { method: 'DELETE' });
+    setSelectedNode(null);
+    loadData();
   };
 
   useEffect(() => {
@@ -92,6 +103,10 @@ export default function App() {
           edges={edges}
           onNodesChange={onNodesChange}
           onEdgesChange={onEdgesChange}
+          onNodeClick={(_, node) => {
+            const match = rawNodes.find((n) => String(n.id) === node.id) || null;
+            setSelectedNode(match);
+          }}
           nodeTypes={nodeTypes}
           fitView
         >
@@ -105,6 +120,12 @@ export default function App() {
         isOpen={importOpen}
         onClose={() => setImportOpen(false)}
         onSuccess={loadData}
+      />
+
+      <InspectorDrawer
+        node={selectedNode}
+        onClose={() => setSelectedNode(null)}
+        onDelete={handleDeleteNode}
       />
     </div>
   );
