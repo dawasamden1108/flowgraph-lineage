@@ -136,4 +136,4 @@ Open **`http://localhost:5173`** in your browser.
 
 ## Author
 
-Built by **Dawa** — [@dawasamden1108](https://github.com/dawasamden1108)
+Built by **Dawa Samden Sherpa** — [@dawasamden1108](https://github.com/dawasamden1108)

@@ -18,4 +18,19 @@ router.get('/', async (_req: Request, res: Response) => {
   }
 });
 
+router.delete('/', async (_req, res) => {
+  try {
+    const pool = await poolPromise;
+    // Delete child tables first so foreign key constraints don't fail
+    await pool.request().query('DELETE FROM pipeline_runs');
+    await pool.request().query('DELETE FROM table_columns');
+    await pool.request().query('DELETE FROM edges');
+    await pool.request().query('DELETE FROM nodes');
+    res.json({ message: 'Graph cleared successfully' });
+  } catch (err) {
+    console.error('Error clearing graph:', err);
+    res.status(500).json({ error: 'Failed to clear graph' });
+  }
+});
+
 export default router;

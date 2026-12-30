@@ -18,3 +18,10 @@ export async function importGithubRepo(repoUrl: string) {
   if (!res.ok) throw new Error(data.error || 'Import failed');
   return data;
 }
+
+export async function clearGraph(): Promise<void> {
+  const res = await fetch(`${API_BASE}/graph`, {
+    method: 'DELETE',
+  });
+  if (!res.ok) throw new Error('Failed to clear graph');
+}
